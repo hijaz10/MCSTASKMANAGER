@@ -24,8 +24,6 @@ flowchart LR
   NS -->|SMTP| Mail[Email]
 ```
 
-Full details are in [docs/TECHNICAL_DOCUMENTATION.md](docs/TECHNICAL_DOCUMENTATION.md).
-
 ## Tech stack
 
 | Layer               | Technology                                      |

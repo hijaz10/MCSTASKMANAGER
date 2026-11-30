@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import Tasks from "../models/Task";
-import { channel } from "../config/rabbitmq";
+import { channel, QUEUE } from "../config/rabbitmq";
 import {
   ITask,
   TaskMessage,
@@ -30,7 +30,10 @@ export const createTask = async (
       return;
     }
 
-    channel.sendToQueue("task_created", Buffer.from(JSON.stringify(message)));
+    channel.sendToQueue(QUEUE, Buffer.from(JSON.stringify(message)), {
+      persistent: true,
+      contentType: "application/json",
+    });
 
     res.status(201).json({
       message: "Task added successfully",

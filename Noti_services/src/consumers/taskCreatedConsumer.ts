@@ -9,7 +9,15 @@ export const handleTaskCreated = async (
 ): Promise<void> => {
   if (!msg) return;
 
-  const taskData: TaskCreatedMessage = JSON.parse(msg.content.toString());
+  let taskData: TaskCreatedMessage;
+  try {
+    taskData = JSON.parse(msg.content.toString());
+  } catch (err: unknown) {
+    console.error("Unreadable message, sending to dead letter queue", err);
+    channel.nack(msg, false, false);
+    return;
+  }
+
   console.log("Notification: NEW TASK: ", taskData.title);
 
   if (taskData.userEmail) {
@@ -24,7 +32,9 @@ export const handleTaskCreated = async (
       await transporter.sendMail(mailOptions);
       console.log(`Email sent to ${taskData.userEmail}`);
     } catch (err: unknown) {
-      console.error("Failed to send email", err);
+      console.error("Failed to send email, sending to dead letter queue", err);
+      channel.nack(msg, false, false);
+      return;
     }
   }
 
