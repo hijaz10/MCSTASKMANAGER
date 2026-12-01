@@ -1,4 +1,4 @@
-:80 {
+{$SITE_ADDRESS::80} {
     handle /api/v1/auth/* {
         reverse_proxy user-service:3000
     }
