@@ -53,6 +53,8 @@ services:
   caddy:
     image: caddy:2
     restart: unless-stopped
+    environment:
+      - SITE_ADDRESS=${SITE_ADDRESS:-:80}
     depends_on:
       - user-service
       - task-service
