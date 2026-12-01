@@ -15,13 +15,35 @@ A microservices task manager built with Node.js, TypeScript, MongoDB and RabbitM
 
 ```mermaid
 flowchart LR
-  Client[Client] -->|HTTP :3000| US[User service]
-  Client -->|HTTP :3001| TS[Task service]
-  US --> DB[(MongoDB)]
+  Client([Client])
+
+  subgraph Host["Docker Compose host (EC2)"]
+    Caddy["Caddy<br/>HTTPS reverse proxy<br/>ports 80 and 443"]
+    US["User service<br/>port 3000<br/>JWT, validation, rate limit"]
+    TS["Task service<br/>port 3001"]
+    DB[("MongoDB<br/>users and tasks")]
+
+    subgraph MQ["RabbitMQ"]
+      Q[["task_created<br/>durable queue"]]
+      DLX{{"task_created.dlx<br/>dead letter exchange"}}
+      DLQ[["task_created.dlq<br/>dead letter queue"]]
+    end
+
+    NS["Notification service"]
+  end
+
+  Mail([Gmail SMTP])
+
+  Client -->|HTTPS| Caddy
+  Caddy -->|"/api/v1/auth"| US
+  Caddy -->|"/api/v1/tasks"| TS
+  US --> DB
   TS --> DB
-  TS -->|task_created| MQ[(RabbitMQ)]
-  MQ --> NS[Notification service]
-  NS -->|SMTP| Mail[Email]
+  TS -->|"publish (persistent)"| Q
+  Q -->|consume and ack| NS
+  NS -->|send email| Mail
+  Q -.->|"nack: bad message or email failed"| DLX
+  DLX --> DLQ
 ```
 
 ## Tech stack
