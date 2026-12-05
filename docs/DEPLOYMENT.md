@@ -4,7 +4,7 @@ One EC2 server runs the whole stack with Docker Compose. Caddy is the only publi
 
 ## 1. Prerequisites
 
-- AWS account on the **Free plan** (check Billing: credits remaining)
+- AWS account on the **Free plan**
 - A free DuckDNS name, for example `mcs-api-name.duckdns.org`
 - Three new secrets, kept outside the repo: `JWT_SECRET`, `MONGO_PASSWORD`, `RABBITMQ_PASSWORD`
 - A Gmail app password for the notification service
@@ -28,8 +28,6 @@ In the AWS console, open **EC2**, then **Launch instance**:
 | Key pair       | Create new, RSA, `.pem` format, name `mcs-key`. Download it once. |
 | Storage        | 20 GiB gp3                                                        |
 | Security group | SSH (22) from **My IP**; HTTP (80) and HTTPS (443) from anywhere  |
-
-Never commit the `.pem` file. Restrict its permissions so OpenSSH accepts it:
 
 ```powershell
 icacls "$env:USERPROFILE\.ssh\mcs-key.pem" /inheritance:r
@@ -123,13 +121,6 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod exec rabbitmq rab
 # Database backup (copy the file off the server afterwards)
 docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T mongo sh -c 'mongodump --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --db users --archive --gzip' > backup-$(date +%F).archive.gz
 ```
-
-## 8. Keeping costs at zero
-
-- Usage comes out of the free credits. **Stop** (not terminate) the instance when you aren't testing. Compute billing stops, and the containers restart on their own when you start it again.
-- Check Billing, then Credits, every week.
-- Never click an upgrade-to-Paid prompt.
-- To shut everything down: terminate the instance, release the Elastic IP, delete leftover volumes and snapshots.
 
 ## 9. Troubleshooting
 
