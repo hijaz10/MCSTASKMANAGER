@@ -10,6 +10,6 @@
     }
     handle / {
         header Content-Type "text/plain; charset=utf-8"
-        respond "MCS Task Manager API. Health: /health. Source and docs: https://github.com/hijaz10/MCSTASKMANAGER" 200
+        respond "MCS Task Manager API. Health: /health. Test: https://www.postman.com/ajanah-9269/workspace/msctaskmanager" 200
     }
 }
