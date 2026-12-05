@@ -8,4 +8,8 @@
     handle /health {
         respond "ok" 200
     }
+    handle / {
+        header Content-Type "text/plain; charset=utf-8"
+        respond "MCS Task Manager API. Health: /health. Source and docs: https://github.com/hijaz10/MCSTASKMANAGER" 200
+    }
 }
